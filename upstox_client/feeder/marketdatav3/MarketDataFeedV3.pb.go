@@ -188,6 +188,7 @@ type LTPC struct {
 	Ltq           int64                   `protobuf:"varint,3,opt,name=ltq,proto3" json:"ltq,omitempty"`
 	Cp            float64                 `protobuf:"fixed64,4,opt,name=cp,proto3" json:"cp,omitempty"`
 	Iep           *wrapperspb.DoubleValue `protobuf:"bytes,5,opt,name=iep,proto3" json:"iep,omitempty"`
+	CtsVwap       *wrapperspb.DoubleValue `protobuf:"bytes,6,opt,name=ctsVwap,proto3" json:"ctsVwap,omitempty"` // CTS VWAP for expiry settlement (EQ/INDEX only); unset until published
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -253,6 +254,13 @@ func (x *LTPC) GetCp() float64 {
 func (x *LTPC) GetIep() *wrapperspb.DoubleValue {
 	if x != nil {
 		return x.Iep
+	}
+	return nil
+}
+
+func (x *LTPC) GetCtsVwap() *wrapperspb.DoubleValue {
+	if x != nil {
+		return x.CtsVwap
 	}
 	return nil
 }
@@ -1126,6 +1134,7 @@ type MarketInfo struct {
 	SegmentStatus        map[string]MarketStatus `protobuf:"bytes,1,rep,name=segmentStatus,proto3" json:"segmentStatus,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"varint,2,opt,name=value,enum=com.upstox.marketdatafeederv3udapi.rpc.proto.MarketStatus"`
 	CasMarketStatus      map[string]*StatusInfo  `protobuf:"bytes,2,rep,name=casMarketStatus,proto3" json:"casMarketStatus,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	PreOpenSessionStatus map[string]*StatusInfo  `protobuf:"bytes,3,rep,name=preOpenSessionStatus,proto3" json:"preOpenSessionStatus,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	ExpiringIndexStatus  map[string]*StatusInfo  `protobuf:"bytes,4,rep,name=expiringIndexStatus,proto3" json:"expiringIndexStatus,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"` // NSE_FO/BSE_FO on index-expiry days, 15:30-15:45 only
 	unknownFields        protoimpl.UnknownFields
 	sizeCache            protoimpl.SizeCache
 }
@@ -1177,6 +1186,13 @@ func (x *MarketInfo) GetCasMarketStatus() map[string]*StatusInfo {
 func (x *MarketInfo) GetPreOpenSessionStatus() map[string]*StatusInfo {
 	if x != nil {
 		return x.PreOpenSessionStatus
+	}
+	return nil
+}
+
+func (x *MarketInfo) GetExpiringIndexStatus() map[string]*StatusInfo {
+	if x != nil {
+		return x.ExpiringIndexStatus
 	}
 	return nil
 }
@@ -1253,13 +1269,14 @@ var File_MarketDataFeedV3_proto protoreflect.FileDescriptor
 
 const file_MarketDataFeedV3_proto_rawDesc = "" +
 	"\n" +
-	"\x16MarketDataFeedV3.proto\x12,com.upstox.marketdatafeederv3udapi.rpc.proto\x1a\x1egoogle/protobuf/wrappers.proto\"|\n" +
+	"\x16MarketDataFeedV3.proto\x12,com.upstox.marketdatafeederv3udapi.rpc.proto\x1a\x1egoogle/protobuf/wrappers.proto\"\xb4\x01\n" +
 	"\x04LTPC\x12\x10\n" +
 	"\x03ltp\x18\x01 \x01(\x01R\x03ltp\x12\x10\n" +
 	"\x03ltt\x18\x02 \x01(\x03R\x03ltt\x12\x10\n" +
 	"\x03ltq\x18\x03 \x01(\x03R\x03ltq\x12\x0e\n" +
 	"\x02cp\x18\x04 \x01(\x01R\x02cp\x12.\n" +
-	"\x03iep\x18\x05 \x01(\v2\x1c.google.protobuf.DoubleValueR\x03iep\"d\n" +
+	"\x03iep\x18\x05 \x01(\v2\x1c.google.protobuf.DoubleValueR\x03iep\x126\n" +
+	"\actsVwap\x18\x06 \x01(\v2\x1c.google.protobuf.DoubleValueR\actsVwap\"d\n" +
 	"\vMarketLevel\x12U\n" +
 	"\vbidAskQuote\x18\x01 \x03(\v23.com.upstox.marketdatafeederv3udapi.rpc.proto.QuoteR\vbidAskQuote\"T\n" +
 	"\n" +
@@ -1331,12 +1348,13 @@ const file_MarketDataFeedV3_proto_rawDesc = "" +
 	"\n" +
 	"StatusInfo\x12\x16\n" +
 	"\x06status\x18\x01 \x01(\tR\x06status\x12 \n" +
-	"\vupdatedTime\x18\x02 \x01(\x03R\vupdatedTime\"\x81\x06\n" +
+	"\vupdatedTime\x18\x02 \x01(\x03R\vupdatedTime\"\x8a\b\n" +
 	"\n" +
 	"MarketInfo\x12q\n" +
 	"\rsegmentStatus\x18\x01 \x03(\v2K.com.upstox.marketdatafeederv3udapi.rpc.proto.MarketInfo.SegmentStatusEntryR\rsegmentStatus\x12w\n" +
 	"\x0fcasMarketStatus\x18\x02 \x03(\v2M.com.upstox.marketdatafeederv3udapi.rpc.proto.MarketInfo.CasMarketStatusEntryR\x0fcasMarketStatus\x12\x86\x01\n" +
-	"\x14preOpenSessionStatus\x18\x03 \x03(\v2R.com.upstox.marketdatafeederv3udapi.rpc.proto.MarketInfo.PreOpenSessionStatusEntryR\x14preOpenSessionStatus\x1a|\n" +
+	"\x14preOpenSessionStatus\x18\x03 \x03(\v2R.com.upstox.marketdatafeederv3udapi.rpc.proto.MarketInfo.PreOpenSessionStatusEntryR\x14preOpenSessionStatus\x12\x83\x01\n" +
+	"\x13expiringIndexStatus\x18\x04 \x03(\v2Q.com.upstox.marketdatafeederv3udapi.rpc.proto.MarketInfo.ExpiringIndexStatusEntryR\x13expiringIndexStatus\x1a|\n" +
 	"\x12SegmentStatusEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12P\n" +
 	"\x05value\x18\x02 \x01(\x0e2:.com.upstox.marketdatafeederv3udapi.rpc.proto.MarketStatusR\x05value:\x028\x01\x1a|\n" +
@@ -1344,6 +1362,9 @@ const file_MarketDataFeedV3_proto_rawDesc = "" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12N\n" +
 	"\x05value\x18\x02 \x01(\v28.com.upstox.marketdatafeederv3udapi.rpc.proto.StatusInfoR\x05value:\x028\x01\x1a\x81\x01\n" +
 	"\x19PreOpenSessionStatusEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12N\n" +
+	"\x05value\x18\x02 \x01(\v28.com.upstox.marketdatafeederv3udapi.rpc.proto.StatusInfoR\x05value:\x028\x01\x1a\x80\x01\n" +
+	"\x18ExpiringIndexStatusEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12N\n" +
 	"\x05value\x18\x02 \x01(\v28.com.upstox.marketdatafeederv3udapi.rpc.proto.StatusInfoR\x05value:\x028\x01\"\x99\x03\n" +
 	"\fFeedResponse\x12F\n" +
@@ -1387,7 +1408,7 @@ func file_MarketDataFeedV3_proto_rawDescGZIP() []byte {
 }
 
 var file_MarketDataFeedV3_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_MarketDataFeedV3_proto_msgTypes = make([]protoimpl.MessageInfo, 18)
+var file_MarketDataFeedV3_proto_msgTypes = make([]protoimpl.MessageInfo, 19)
 var file_MarketDataFeedV3_proto_goTypes = []any{
 	(Type)(0),                      // 0: com.upstox.marketdatafeederv3udapi.rpc.proto.Type
 	(RequestMode)(0),               // 1: com.upstox.marketdatafeederv3udapi.rpc.proto.RequestMode
@@ -1409,43 +1430,47 @@ var file_MarketDataFeedV3_proto_goTypes = []any{
 	nil,                            // 17: com.upstox.marketdatafeederv3udapi.rpc.proto.MarketInfo.SegmentStatusEntry
 	nil,                            // 18: com.upstox.marketdatafeederv3udapi.rpc.proto.MarketInfo.CasMarketStatusEntry
 	nil,                            // 19: com.upstox.marketdatafeederv3udapi.rpc.proto.MarketInfo.PreOpenSessionStatusEntry
-	nil,                            // 20: com.upstox.marketdatafeederv3udapi.rpc.proto.FeedResponse.FeedsEntry
-	(*wrapperspb.DoubleValue)(nil), // 21: google.protobuf.DoubleValue
+	nil,                            // 20: com.upstox.marketdatafeederv3udapi.rpc.proto.MarketInfo.ExpiringIndexStatusEntry
+	nil,                            // 21: com.upstox.marketdatafeederv3udapi.rpc.proto.FeedResponse.FeedsEntry
+	(*wrapperspb.DoubleValue)(nil), // 22: google.protobuf.DoubleValue
 }
 var file_MarketDataFeedV3_proto_depIdxs = []int32{
-	21, // 0: com.upstox.marketdatafeederv3udapi.rpc.proto.LTPC.iep:type_name -> google.protobuf.DoubleValue
-	6,  // 1: com.upstox.marketdatafeederv3udapi.rpc.proto.MarketLevel.bidAskQuote:type_name -> com.upstox.marketdatafeederv3udapi.rpc.proto.Quote
-	8,  // 2: com.upstox.marketdatafeederv3udapi.rpc.proto.MarketOHLC.ohlc:type_name -> com.upstox.marketdatafeederv3udapi.rpc.proto.OHLC
-	3,  // 3: com.upstox.marketdatafeederv3udapi.rpc.proto.MarketFullFeed.ltpc:type_name -> com.upstox.marketdatafeederv3udapi.rpc.proto.LTPC
-	4,  // 4: com.upstox.marketdatafeederv3udapi.rpc.proto.MarketFullFeed.marketLevel:type_name -> com.upstox.marketdatafeederv3udapi.rpc.proto.MarketLevel
-	7,  // 5: com.upstox.marketdatafeederv3udapi.rpc.proto.MarketFullFeed.optionGreeks:type_name -> com.upstox.marketdatafeederv3udapi.rpc.proto.OptionGreeks
-	5,  // 6: com.upstox.marketdatafeederv3udapi.rpc.proto.MarketFullFeed.marketOHLC:type_name -> com.upstox.marketdatafeederv3udapi.rpc.proto.MarketOHLC
-	3,  // 7: com.upstox.marketdatafeederv3udapi.rpc.proto.IndexFullFeed.ltpc:type_name -> com.upstox.marketdatafeederv3udapi.rpc.proto.LTPC
-	5,  // 8: com.upstox.marketdatafeederv3udapi.rpc.proto.IndexFullFeed.marketOHLC:type_name -> com.upstox.marketdatafeederv3udapi.rpc.proto.MarketOHLC
-	9,  // 9: com.upstox.marketdatafeederv3udapi.rpc.proto.FullFeed.marketFF:type_name -> com.upstox.marketdatafeederv3udapi.rpc.proto.MarketFullFeed
-	10, // 10: com.upstox.marketdatafeederv3udapi.rpc.proto.FullFeed.indexFF:type_name -> com.upstox.marketdatafeederv3udapi.rpc.proto.IndexFullFeed
-	3,  // 11: com.upstox.marketdatafeederv3udapi.rpc.proto.FirstLevelWithGreeks.ltpc:type_name -> com.upstox.marketdatafeederv3udapi.rpc.proto.LTPC
-	6,  // 12: com.upstox.marketdatafeederv3udapi.rpc.proto.FirstLevelWithGreeks.firstDepth:type_name -> com.upstox.marketdatafeederv3udapi.rpc.proto.Quote
-	7,  // 13: com.upstox.marketdatafeederv3udapi.rpc.proto.FirstLevelWithGreeks.optionGreeks:type_name -> com.upstox.marketdatafeederv3udapi.rpc.proto.OptionGreeks
-	3,  // 14: com.upstox.marketdatafeederv3udapi.rpc.proto.Feed.ltpc:type_name -> com.upstox.marketdatafeederv3udapi.rpc.proto.LTPC
-	11, // 15: com.upstox.marketdatafeederv3udapi.rpc.proto.Feed.fullFeed:type_name -> com.upstox.marketdatafeederv3udapi.rpc.proto.FullFeed
-	12, // 16: com.upstox.marketdatafeederv3udapi.rpc.proto.Feed.firstLevelWithGreeks:type_name -> com.upstox.marketdatafeederv3udapi.rpc.proto.FirstLevelWithGreeks
-	1,  // 17: com.upstox.marketdatafeederv3udapi.rpc.proto.Feed.requestMode:type_name -> com.upstox.marketdatafeederv3udapi.rpc.proto.RequestMode
-	17, // 18: com.upstox.marketdatafeederv3udapi.rpc.proto.MarketInfo.segmentStatus:type_name -> com.upstox.marketdatafeederv3udapi.rpc.proto.MarketInfo.SegmentStatusEntry
-	18, // 19: com.upstox.marketdatafeederv3udapi.rpc.proto.MarketInfo.casMarketStatus:type_name -> com.upstox.marketdatafeederv3udapi.rpc.proto.MarketInfo.CasMarketStatusEntry
-	19, // 20: com.upstox.marketdatafeederv3udapi.rpc.proto.MarketInfo.preOpenSessionStatus:type_name -> com.upstox.marketdatafeederv3udapi.rpc.proto.MarketInfo.PreOpenSessionStatusEntry
-	0,  // 21: com.upstox.marketdatafeederv3udapi.rpc.proto.FeedResponse.type:type_name -> com.upstox.marketdatafeederv3udapi.rpc.proto.Type
-	20, // 22: com.upstox.marketdatafeederv3udapi.rpc.proto.FeedResponse.feeds:type_name -> com.upstox.marketdatafeederv3udapi.rpc.proto.FeedResponse.FeedsEntry
-	15, // 23: com.upstox.marketdatafeederv3udapi.rpc.proto.FeedResponse.marketInfo:type_name -> com.upstox.marketdatafeederv3udapi.rpc.proto.MarketInfo
-	2,  // 24: com.upstox.marketdatafeederv3udapi.rpc.proto.MarketInfo.SegmentStatusEntry.value:type_name -> com.upstox.marketdatafeederv3udapi.rpc.proto.MarketStatus
-	14, // 25: com.upstox.marketdatafeederv3udapi.rpc.proto.MarketInfo.CasMarketStatusEntry.value:type_name -> com.upstox.marketdatafeederv3udapi.rpc.proto.StatusInfo
-	14, // 26: com.upstox.marketdatafeederv3udapi.rpc.proto.MarketInfo.PreOpenSessionStatusEntry.value:type_name -> com.upstox.marketdatafeederv3udapi.rpc.proto.StatusInfo
-	13, // 27: com.upstox.marketdatafeederv3udapi.rpc.proto.FeedResponse.FeedsEntry.value:type_name -> com.upstox.marketdatafeederv3udapi.rpc.proto.Feed
-	28, // [28:28] is the sub-list for method output_type
-	28, // [28:28] is the sub-list for method input_type
-	28, // [28:28] is the sub-list for extension type_name
-	28, // [28:28] is the sub-list for extension extendee
-	0,  // [0:28] is the sub-list for field type_name
+	22, // 0: com.upstox.marketdatafeederv3udapi.rpc.proto.LTPC.iep:type_name -> google.protobuf.DoubleValue
+	22, // 1: com.upstox.marketdatafeederv3udapi.rpc.proto.LTPC.ctsVwap:type_name -> google.protobuf.DoubleValue
+	6,  // 2: com.upstox.marketdatafeederv3udapi.rpc.proto.MarketLevel.bidAskQuote:type_name -> com.upstox.marketdatafeederv3udapi.rpc.proto.Quote
+	8,  // 3: com.upstox.marketdatafeederv3udapi.rpc.proto.MarketOHLC.ohlc:type_name -> com.upstox.marketdatafeederv3udapi.rpc.proto.OHLC
+	3,  // 4: com.upstox.marketdatafeederv3udapi.rpc.proto.MarketFullFeed.ltpc:type_name -> com.upstox.marketdatafeederv3udapi.rpc.proto.LTPC
+	4,  // 5: com.upstox.marketdatafeederv3udapi.rpc.proto.MarketFullFeed.marketLevel:type_name -> com.upstox.marketdatafeederv3udapi.rpc.proto.MarketLevel
+	7,  // 6: com.upstox.marketdatafeederv3udapi.rpc.proto.MarketFullFeed.optionGreeks:type_name -> com.upstox.marketdatafeederv3udapi.rpc.proto.OptionGreeks
+	5,  // 7: com.upstox.marketdatafeederv3udapi.rpc.proto.MarketFullFeed.marketOHLC:type_name -> com.upstox.marketdatafeederv3udapi.rpc.proto.MarketOHLC
+	3,  // 8: com.upstox.marketdatafeederv3udapi.rpc.proto.IndexFullFeed.ltpc:type_name -> com.upstox.marketdatafeederv3udapi.rpc.proto.LTPC
+	5,  // 9: com.upstox.marketdatafeederv3udapi.rpc.proto.IndexFullFeed.marketOHLC:type_name -> com.upstox.marketdatafeederv3udapi.rpc.proto.MarketOHLC
+	9,  // 10: com.upstox.marketdatafeederv3udapi.rpc.proto.FullFeed.marketFF:type_name -> com.upstox.marketdatafeederv3udapi.rpc.proto.MarketFullFeed
+	10, // 11: com.upstox.marketdatafeederv3udapi.rpc.proto.FullFeed.indexFF:type_name -> com.upstox.marketdatafeederv3udapi.rpc.proto.IndexFullFeed
+	3,  // 12: com.upstox.marketdatafeederv3udapi.rpc.proto.FirstLevelWithGreeks.ltpc:type_name -> com.upstox.marketdatafeederv3udapi.rpc.proto.LTPC
+	6,  // 13: com.upstox.marketdatafeederv3udapi.rpc.proto.FirstLevelWithGreeks.firstDepth:type_name -> com.upstox.marketdatafeederv3udapi.rpc.proto.Quote
+	7,  // 14: com.upstox.marketdatafeederv3udapi.rpc.proto.FirstLevelWithGreeks.optionGreeks:type_name -> com.upstox.marketdatafeederv3udapi.rpc.proto.OptionGreeks
+	3,  // 15: com.upstox.marketdatafeederv3udapi.rpc.proto.Feed.ltpc:type_name -> com.upstox.marketdatafeederv3udapi.rpc.proto.LTPC
+	11, // 16: com.upstox.marketdatafeederv3udapi.rpc.proto.Feed.fullFeed:type_name -> com.upstox.marketdatafeederv3udapi.rpc.proto.FullFeed
+	12, // 17: com.upstox.marketdatafeederv3udapi.rpc.proto.Feed.firstLevelWithGreeks:type_name -> com.upstox.marketdatafeederv3udapi.rpc.proto.FirstLevelWithGreeks
+	1,  // 18: com.upstox.marketdatafeederv3udapi.rpc.proto.Feed.requestMode:type_name -> com.upstox.marketdatafeederv3udapi.rpc.proto.RequestMode
+	17, // 19: com.upstox.marketdatafeederv3udapi.rpc.proto.MarketInfo.segmentStatus:type_name -> com.upstox.marketdatafeederv3udapi.rpc.proto.MarketInfo.SegmentStatusEntry
+	18, // 20: com.upstox.marketdatafeederv3udapi.rpc.proto.MarketInfo.casMarketStatus:type_name -> com.upstox.marketdatafeederv3udapi.rpc.proto.MarketInfo.CasMarketStatusEntry
+	19, // 21: com.upstox.marketdatafeederv3udapi.rpc.proto.MarketInfo.preOpenSessionStatus:type_name -> com.upstox.marketdatafeederv3udapi.rpc.proto.MarketInfo.PreOpenSessionStatusEntry
+	20, // 22: com.upstox.marketdatafeederv3udapi.rpc.proto.MarketInfo.expiringIndexStatus:type_name -> com.upstox.marketdatafeederv3udapi.rpc.proto.MarketInfo.ExpiringIndexStatusEntry
+	0,  // 23: com.upstox.marketdatafeederv3udapi.rpc.proto.FeedResponse.type:type_name -> com.upstox.marketdatafeederv3udapi.rpc.proto.Type
+	21, // 24: com.upstox.marketdatafeederv3udapi.rpc.proto.FeedResponse.feeds:type_name -> com.upstox.marketdatafeederv3udapi.rpc.proto.FeedResponse.FeedsEntry
+	15, // 25: com.upstox.marketdatafeederv3udapi.rpc.proto.FeedResponse.marketInfo:type_name -> com.upstox.marketdatafeederv3udapi.rpc.proto.MarketInfo
+	2,  // 26: com.upstox.marketdatafeederv3udapi.rpc.proto.MarketInfo.SegmentStatusEntry.value:type_name -> com.upstox.marketdatafeederv3udapi.rpc.proto.MarketStatus
+	14, // 27: com.upstox.marketdatafeederv3udapi.rpc.proto.MarketInfo.CasMarketStatusEntry.value:type_name -> com.upstox.marketdatafeederv3udapi.rpc.proto.StatusInfo
+	14, // 28: com.upstox.marketdatafeederv3udapi.rpc.proto.MarketInfo.PreOpenSessionStatusEntry.value:type_name -> com.upstox.marketdatafeederv3udapi.rpc.proto.StatusInfo
+	14, // 29: com.upstox.marketdatafeederv3udapi.rpc.proto.MarketInfo.ExpiringIndexStatusEntry.value:type_name -> com.upstox.marketdatafeederv3udapi.rpc.proto.StatusInfo
+	13, // 30: com.upstox.marketdatafeederv3udapi.rpc.proto.FeedResponse.FeedsEntry.value:type_name -> com.upstox.marketdatafeederv3udapi.rpc.proto.Feed
+	31, // [31:31] is the sub-list for method output_type
+	31, // [31:31] is the sub-list for method input_type
+	31, // [31:31] is the sub-list for extension type_name
+	31, // [31:31] is the sub-list for extension extendee
+	0,  // [0:31] is the sub-list for field type_name
 }
 
 func init() { file_MarketDataFeedV3_proto_init() }
@@ -1468,7 +1493,7 @@ func file_MarketDataFeedV3_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_MarketDataFeedV3_proto_rawDesc), len(file_MarketDataFeedV3_proto_rawDesc)),
 			NumEnums:      3,
-			NumMessages:   18,
+			NumMessages:   19,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

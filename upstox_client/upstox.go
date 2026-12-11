@@ -9,7 +9,7 @@ import (
 )
 
 // SDKVersion is the version of this SDK, sent with every request.
-const SDKVersion = "1.0.0"
+const SDKVersion = "1.1.0"
 
 const (
 	defaultHost      = "api.upstox.com"
